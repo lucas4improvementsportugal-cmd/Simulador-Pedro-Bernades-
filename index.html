@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedro Bernades — Simulador de Troca de Casa</title>
+<meta name="description" content="Descubra em menos de 3 minutos a viabilidade da sua troca de casa. Simulação gratuita, sem compromisso e com resultado imediato.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- ═══════════ META PIXEL ═══════════ -->
+<script>
+!function(f,b,e,v,n,t,s)
+{if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+n.queue=[];t=b.createElement(e);t.async=!0;
+t.src=v;s=b.getElementsByTagName(e)[0];
+s.parentNode.insertBefore(t,s)}(window, document,'script',
+'https://connect.facebook.net/en_US/fbevents.js');
+fbq('init', 'PIXEL_ID_AQUI');
+fbq('track', 'PageView');
+</script>
+<noscript><img height="1" width="1" style="display:none"
+src="https://www.facebook.com/tr?id=PIXEL_ID_AQUI&ev=PageView&noscript=1"
+/></noscript>
+<!-- ═══════════ FIM META PIXEL ═══════════ -->
+
+<style>
+:root{
+  --primary:#0F3D6E;
+  --secondary:#1D5FA8;
+  --bg:#FFFFFF;
+  --gray-light:#F5F7FA;
+  --gray-mid:#D9E1EA;
+  --text:#1E293B;
+  --error:#DC2626;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  font-family:'Inter',sans-serif;
+  color:var(--text);
+  background:var(--bg);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.6;
+}
+h1,h2,h3{font-family:'Playfair Display',serif;line-height:1.25;}
+
+/* ───────── NAVBAR ───────── */
+.navbar{
+  position:absolute;
+  top:0;left:0;right:0;
+  z-index:10;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  padding:28px 24px;
+  max-width:1180px;
+  margin:0 auto;
+}
+.brand{
+  font-family:'Playfair Display',serif;
+  font-weight:600;
+  font-size:1.35rem;
+  color:#fff;
+  letter-spacing:0.04em;
+  text-decoration:none;
+}
+.brand span{
+  display:block;
+  font-family:'Inter',sans-serif;
+  font-size:0.62rem;
+  font-weight:500;
+  letter-spacing:0.32em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.72);
+  margin-top:2px;
+}
+.nav-cta{
+  font-size:0.82rem;
+  font-weight:600;
+  letter-spacing:0.06em;
+  color:#fff;
+  text-decoration:none;
+  border:1px solid rgba(255,255,255,0.45);
+  padding:10px 22px;
+  border-radius:999px;
+  transition:background .25s,border-color .25s;
+}
+.nav-cta:hover{background:rgba(255,255,255,0.12);border-color:#fff;}
+
+/* ───────── HERO ───────── */
+.hero{
+  position:relative;
+  min-height:100vh;
+  min-height:100svh;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:
+    linear-gradient(180deg,rgba(10,28,50,0.62) 0%,rgba(10,28,50,0.55) 55%,rgba(10,28,50,0.78) 100%),
+    url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+  padding:120px 24px 80px;
+}
+.hero-inner{max-width:780px;}
+.hero-eyebrow{
+  display:inline-block;
+  font-size:0.72rem;
+  font-weight:600;
+  letter-spacing:0.3em;
+  text-transform:uppercase;
+  color:rgba(255,255,255,0.85);
+  border:1px solid rgba(255,255,255,0.3);
+  padding:8px 18px;
+  border-radius:999px;
+  margin-bottom:28px;
+}
+.hero h1{
+  color:#fff;
+  font-size:clamp(2.1rem,5.4vw,3.6rem);
+  font-weight:600;
+  margin-bottom:20px;
+}
+.hero h1 em{font-style:italic;color:#CFE0F5;}
+.hero p{
+  color:rgba(255,255,255,0.88);
+  font-size:clamp(1rem,2.2vw,1.18rem);
+  max-width:600px;
+  margin:0 auto 38px;
+  font-weight:400;
+}
+.btn-primary{
+  display:inline-block;
+  background:#fff;
+  color:var(--primary);
+  font-family:'Inter',sans-serif;
+  font-size:0.95rem;
+  font-weight:600;
+  letter-spacing:0.04em;
+  padding:17px 44px;
+  border:none;
+  border-radius:999px;
+  cursor:pointer;
+  text-decoration:none;
+  transition:transform .2s,box-shadow .2s;
+  box-shadow:0 8px 30px rgba(0,0,0,0.25);
+}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 36px rgba(0,0,0,0.3);}
+.trust{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+  gap:14px 32px;
+  margin-top:42px;
+}
+.trust-item{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  color:rgba(255,255,255,0.85);
+  font-size:0.85rem;
+  font-weight:500;
+}
+.trust-item svg{flex-shrink:0;}
+
+/* ───────── QUIZ SECTION ───────── */
+.quiz-section{
+  background:var(--gray-light);
+  padding:90px 24px 110px;
+}
+.quiz-wrap{
+  max-width:640px;
+  margin:0 auto;
+}
+.quiz-header{text-align:center;margin-bottom:36px;}
+.quiz-header h2{
+  font-size:clamp(1.6rem,4vw,2.2rem);
+  color:var(--primary);
+  margin-bottom:10px;
+}
+.quiz-header p{color:#5B6B80;font-size:0.95rem;}
+
+.progress-meta{
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  margin-bottom:10px;
+}
+.step-indicator{
+  font-size:0.78rem;
+  font-weight:600;
+  letter-spacing:0.14em;
+  text-transform:uppercase;
+  color:var(--secondary);
+}
+.progress-pct{font-size:0.78rem;color:#7C8AA0;font-weight:500;}
+.progress-track{
+  height:5px;
+  background:var(--gray-mid);
+  border-radius:999px;
+  overflow:hidden;
+  margin-bottom:30px;
+}
+.progress-fill{
+  height:100%;
+  width:20%;
+  background:linear-gradient(90deg,var(--primary),var(--secondary));
+  border-radius:999px;
+  transition:width .45s cubic-bezier(.4,0,.2,1);
+}
+
+.quiz-card{
+  background:#fff;
+  border:1px solid var(--gray-mid);
+  border-radius:18px;
+  padding:42px 38px;
+  box-shadow:0 4px 24px rgba(15,61,110,0.06);
+}
+@media(max-width:560px){.quiz-card{padding:30px 22px;}}
+
+.quiz-step{display:none;animation:fadeIn .4s ease;}
+.quiz-step.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+@media(prefers-reduced-motion:reduce){
+  .quiz-step{animation:none;}
+  .progress-fill{transition:none;}
+  html{scroll-behavior:auto;}
+}
+
+.step-title{
+  font-size:1.45rem;
+  color:var(--primary);
+  margin-bottom:28px;
+}
+.field{margin-bottom:26px;}
+.field:last-of-type{margin-bottom:8px;}
+.field-label{
+  display:block;
+  font-size:0.86rem;
+  font-weight:600;
+  color:var(--text);
+  margin-bottom:11px;
+}
+.field-label .req{color:var(--secondary);}
+
+.options{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(120px,1fr));
+  gap:10px;
+}
+.options.wide{grid-template-columns:1fr;}
+@media(min-width:480px){
+  .options.cols-2{grid-template-columns:1fr 1fr;}
+}
+.opt{
+  position:relative;
+}
+.opt input{
+  position:absolute;
+  opacity:0;
+  pointer-events:none;
+}
+.opt label{
+  display:block;
+  text-align:center;
+  padding:13px 14px;
+  border:1.5px solid var(--gray-mid);
+  border-radius:12px;
+  font-size:0.88rem;
+  font-weight:500;
+  color:var(--text);
+  cursor:pointer;
+  background:#fff;
+  transition:border-color .2s,background .2s,color .2s;
+  user-select:none;
+}
+.opt label:hover{border-color:var(--secondary);}
+.opt input:checked + label{
+  border-color:var(--primary);
+  background:var(--primary);
+  color:#fff;
+}
+.opt input:focus-visible + label{
+  outline:2px solid var(--secondary);
+  outline-offset:2px;
+}
+
+input[type="text"],input[type="tel"],input[type="email"]{
+  width:100%;
+  padding:14px 16px;
+  border:1.5px solid var(--gray-mid);
+  border-radius:12px;
+  font-family:'Inter',sans-serif;
+  font-size:0.95rem;
+  color:var(--text);
+  background:#fff;
+  transition:border-color .2s,box-shadow .2s;
+}
+input[type="text"]:focus,input[type="tel"]:focus,input[type="email"]:focus{
+  outline:none;
+  border-color:var(--secondary);
+  box-shadow:0 0 0 3px rgba(29,95,168,0.12);
+}
+.phone-group{display:flex;gap:10px;}
+.phone-prefix{
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  padding:0 16px;
+  border:1.5px solid var(--gray-mid);
+  border-radius:12px;
+  background:var(--gray-light);
+  font-size:0.92rem;
+  font-weight:600;
+  color:#5B6B80;
+}
+
+.field.error input[type="text"],
+.field.error input[type="tel"],
+.field.error input[type="email"]{
+  border-color:var(--error);
+}
+.field.error .options .opt label{border-color:var(--error);}
+.error-msg{
+  display:none;
+  font-size:0.78rem;
+  color:var(--error);
+  font-weight:500;
+  margin-top:8px;
+}
+.field.error .error-msg{display:block;}
+
+.quiz-nav{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  margin-top:34px;
+  gap:14px;
+}
+.btn-back{
+  background:none;
+  border:none;
+  font-family:'Inter',sans-serif;
+  font-size:0.88rem;
+  font-weight:600;
+  color:#7C8AA0;
+  cursor:pointer;
+  padding:14px 10px;
+  transition:color .2s;
+}
+.btn-back:hover{color:var(--primary);}
+.btn-back.hidden{visibility:hidden;}
+.btn-next{
+  background:var(--primary);
+  color:#fff;
+  border:none;
+  font-family:'Inter',sans-serif;
+  font-size:0.92rem;
+  font-weight:600;
+  letter-spacing:0.03em;
+  padding:15px 38px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background .2s,transform .15s;
+}
+.btn-next:hover{background:var(--secondary);transform:translateY(-1px);}
+.btn-next:disabled{opacity:0.6;cursor:wait;transform:none;}
+
+.privacy-note{
+  font-size:0.74rem;
+  color:#8A97AB;
+  text-align:center;
+  margin-top:18px;
+}
+
+/* ───────── FOOTER ───────── */
+footer{
+  background:var(--primary);
+  color:rgba(255,255,255,0.8);
+  text-align:center;
+  padding:38px 24px;
+  font-size:0.8rem;
+}
+footer .f-brand{
+  font-family:'Playfair Display',serif;
+  font-size:1.1rem;
+  color:#fff;
+  margin-bottom:6px;
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HERO ═══════════ -->
+<header class="hero">
+  <nav class="navbar">
+    <a href="#" class="brand">Pedro Bernades<span>Consultor Imobiliário</span></a>
+    <a href="#simulador" class="nav-cta">Simular</a>
+  </nav>
+
+  <div class="hero-inner">
+    <span class="hero-eyebrow">Simulador de Troca de Casa · Portugal</span>
+    <h1>A casa certa para a sua próxima fase começa com <em>uma decisão bem planeada</em></h1>
+    <p>Avalie em poucos minutos a viabilidade de vender a sua casa atual e comprar a próxima — com estratégia, clareza e sem pressa.</p>
+    <a href="#simulador" class="btn-primary">Iniciar Simulação</a>
+
+    <div class="trust">
+      <div class="trust-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+        Menos de 3 minutos
+      </div>
+      <div class="trust-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="10"/></svg>
+        Sem compromisso
+      </div>
+      <div class="trust-item">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+        Resultado imediato
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════ QUIZ ═══════════ -->
+<section class="quiz-section" id="simulador">
+  <div class="quiz-wrap">
+    <div class="quiz-header">
+      <h2>Simulador de Viabilidade</h2>
+      <p>Responda com calma. No final, recebe uma análise imediata da sua situação.</p>
+    </div>
+
+    <div class="progress-meta">
+      <span class="step-indicator" id="stepIndicator">Passo 1 de 5</span>
+      <span class="progress-pct" id="progressPct">20%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+
+    <div class="quiz-card">
+      <form id="quizForm" novalidate autocomplete="on" onsubmit="return false;">
+
+        <!-- ───── PASSO 1 ───── -->
+        <div class="quiz-step active" data-step="1">
+          <h3 class="step-title">O que procura?</h3>
+
+          <div class="field" data-field="tipo_procurado">
+            <span class="field-label">Tipo de imóvel <span class="req">*</span></span>
+            <div class="options cols-2">
+              <div class="opt"><input type="radio" name="tipo_procurado" id="tp_apart" value="Apartamento"><label for="tp_apart">Apartamento</label></div>
+              <div class="opt"><input type="radio" name="tipo_procurado" id="tp_morad" value="Moradia"><label for="tp_morad">Moradia</label></div>
+            </div>
+            <span class="error-msg">Selecione o tipo de imóvel que procura.</span>
+          </div>
+
+          <div class="field" data-field="tipologia_procurada">
+            <span class="field-label">Tipologia <span class="req">*</span></span>
+            <div class="options">
+              <div class="opt"><input type="radio" name="tipologia_procurada" id="tip_t1" value="T1"><label for="tip_t1">T1</label></div>
+              <div class="opt"><input type="radio" name="tipologia_procurada" id="tip_t2" value="T2"><label for="tip_t2">T2</label></div>
+              <div class="opt"><input type="radio" name="tipologia_procurada" id="tip_t3" value="T3"><label for="tip_t3">T3</label></div>
+              <div class="opt"><input type="radio" name="tipologia_procurada" id="tip_t4" value="T4+"><label for="tip_t4">T4+</label></div>
+            </div>
+            <span class="error-msg">Selecione a tipologia pretendida.</span>
+          </div>
+
+          <div class="field" data-field="localizacao_pretendida">
+            <label class="field-label" for="loc_pretendida">Localização pretendida <span class="req">*</span></label>
+            <input type="text" id="loc_pretendida" name="localizacao_pretendida" placeholder="Ex.: Lisboa, Cascais, Braga…">
+            <span class="error-msg">Indique a localização pretendida.</span>
+          </div>
+        </div>
+
+        <!-- ───── PASSO 2 ───── -->
+        <div class="quiz-step" data-step="2">
+          <h3 class="step-title">O que precisa de vender?</h3>
+
+          <div class="field" data-field="tipo_vender">
+            <span class="field-label">Tipo a vender <span class="req">*</span></span>
+            <div class="options cols-2">
+              <div class="opt"><input type="radio" name="tipo_vender" id="tv_apart" value="Apartamento"><label for="tv_apart">Apartamento</label></div>
+              <div class="opt"><input type="radio" name="tipo_vender" id="tv_morad" value="Moradia"><label for="tv_morad">Moradia</label></div>
+              <div class="opt"><input type="radio" name="tipo_vender" id="tv_terr" value="Terreno"><label for="tv_terr">Terreno</label></div>
+              <div class="opt"><input type="radio" name="tipo_vender" id="tv_nao" value="Não preciso de vender"><label for="tv_nao">Não preciso de vender</label></div>
+            </div>
+            <span class="error-msg">Selecione uma opção.</span>
+          </div>
+
+          <div class="field" data-field="tipologia_atual" id="fieldTipologiaAtual">
+            <span class="field-label">Tipologia atual <span class="req">*</span></span>
+            <div class="options">
+              <div class="opt"><input type="radio" name="tipologia_atual" id="ta_t1" value="T1"><label for="ta_t1">T1</label></div>
+              <div class="opt"><input type="radio" name="tipologia_atual" id="ta_t2" value="T2"><label for="ta_t2">T2</label></div>
+              <div class="opt"><input type="radio" name="tipologia_atual" id="ta_t3" value="T3"><label for="ta_t3">T3</label></div>
+              <div class="opt"><input type="radio" name="tipologia_atual" id="ta_t4" value="T4+"><label for="ta_t4">T4+</label></div>
+            </div>
+            <span class="error-msg">Selecione a tipologia atual.</span>
+          </div>
+
+          <div class="field" data-field="estado_imovel" id="fieldEstadoImovel">
+            <span class="field-label">Estado do imóvel <span class="req">*</span></span>
+            <div class="options wide">
+              <div class="opt"><input type="radio" name="estado_imovel" id="ei_novo" value="Novo/recuperado"><label for="ei_novo">Novo/recuperado</label></div>
+              <div class="opt"><input type="radio" name="estado_imovel" id="ei_usado" value="Usado bom estado"><label for="ei_usado">Usado em bom estado</label></div>
+              <div class="opt"><input type="radio" name="estado_imovel" id="ei_obras" value="Precisa de obras"><label for="ei_obras">Precisa de obras</label></div>
+            </div>
+            <span class="error-msg">Selecione o estado do imóvel.</span>
+          </div>
+
+          <div class="field" data-field="zona_atual" id="fieldZonaAtual">
+            <label class="field-label" for="zona_atual">Zona do imóvel atual <span class="req">*</span></label>
+            <input type="text" id="zona_atual" name="zona_atual" placeholder="Ex.: Almada, Porto, Setúbal…">
+            <span class="error-msg">Indique a zona do imóvel atual.</span>
+          </div>
+        </div>
+
+        <!-- ───── PASSO 3 ───── -->
+        <div class="quiz-step" data-step="3">
+          <h3 class="step-title">Vamos perceber a sua margem de manobra</h3>
+
+          <div class="field" data-field="credito_ativo">
+            <span class="field-label">Tem crédito habitação ativo? <span class="req">*</span></span>
+            <div class="options cols-2">
+              <div class="opt"><input type="radio" name="credito_ativo" id="ca_sim" value="Sim"><label for="ca_sim">Sim</label></div>
+              <div class="opt"><input type="radio" name="credito_ativo" id="ca_nao" value="Não"><label for="ca_nao">Não</label></div>
+            </div>
+            <span class="error-msg">Selecione uma opção.</span>
+          </div>
+
+          <div class="field" data-field="capital_divida" id="fieldCapitalDivida" style="display:none;">
+            <span class="field-label">Capital em dívida <span class="req">*</span></span>
+            <div class="options cols-2">
+              <div class="opt"><input type="radio" name="capital_divida" id="cd_1" value="Menos de 50.000€"><label for="cd_1">Menos de 50.000€</label></div>
+              <div class="opt"><input type="radio" name="capital_divida" id="cd_2" value="50.000€ a 100.000€"><label for="cd_2">50.000€ a 100.000€</label></div>
+              <div class="opt"><input type="radio" name="capital_divida" id="cd_3" value="100.000€ a 200.000€"><label for="cd_3">100.000€ a 200.000€</label></div>
+              <div class="opt"><input type="radio" name="capital_divida" id="cd_4" value="Mais de 200.000€"><label for="cd_4">Mais de 200.000€</label></div>
+            </div>
+            <span class="error-msg">Selecione o capital em dívida.</span>
+          </div>
+
+          <div class="field" data-field="capitais_proprios">
+            <span class="field-label">Capitais próprios disponíveis <span class="req">*</span></span>
+            <div class="options cols-2">
+              <div class="opt"><input type="radio" name="capitais_proprios" id="cp_0" value="Nenhum"><label for="cp_0">Nenhum</label></div>
+              <div class="opt"><input type="radio" name="capitais_proprios" id="cp_1" value="Até 20.000€"><label for="cp_1">Até 20.000€</label></div>
+              <div class="opt"><input type="radio" name="capitais_proprios" id="cp_2" value="20.000€ a 60.000€"><label for="cp_2">20.000€ a 60.000€</label></div>
+              <div class="opt"><input type="radio" name="capitais_proprios" id="cp_3" value="Mais de 60.000€"><label for="cp_3">Mais de 60.000€</label></div>
+            </div>
+            <span class="error-msg">Selecione os capitais próprios disponíveis.</span>
+          </div>
+        </div>
+
+        <!-- ───── PASSO 4 ───── -->
+        <div class="quiz-step" data-step="4">
+          <h3 class="step-title">Em quanto tempo pretende concretizar?</h3>
+
+          <div class="field" data-field="prazo">
+            <span class="field-label">Prazo <span class="req">*</span></span>
+            <div class="options cols-2">
+              <div class="opt"><input type="radio" name="prazo" id="pz_1" value="O mais rápido possível"><label for="pz_1">O mais rápido possível</label></div>
+              <div class="opt"><input type="radio" name="prazo" id="pz_2" value="Menos de 3 meses"><label for="pz_2">Menos de 3 meses</label></div>
+              <div class="opt"><input type="radio" name="prazo" id="pz_3" value="3 a 6 meses"><label for="pz_3">3 a 6 meses</label></div>
+              <div class="opt"><input type="radio" name="prazo" id="pz_4" value="Mais de 6 meses"><label for="pz_4">Mais de 6 meses</label></div>
+            </div>
+            <span class="error-msg">Selecione o prazo pretendido.</span>
+          </div>
+
+          <div class="field" data-field="motivo">
+            <span class="field-label">Motivo <span class="req">*</span></span>
+            <div class="options wide">
+              <div class="opt"><input type="radio" name="motivo" id="mt_1" value="Família / Mais espaço"><label for="mt_1">Família / Mais espaço</label></div>
+              <div class="opt"><input type="radio" name="motivo" id="mt_2" value="Mudança de zona"><label for="mt_2">Mudança de zona</label></div>
+              <div class="opt"><input type="radio" name="motivo" id="mt_3" value="Melhor qualidade de vida"><label for="mt_3">Melhor qualidade de vida</label></div>
+              <div class="opt"><input type="radio" name="motivo" id="mt_4" value="Razões financeiras"><label for="mt_4">Razões financeiras</label></div>
+              <div class="opt"><input type="radio" name="motivo" id="mt_5" value="Outro"><label for="mt_5">Outro</label></div>
+            </div>
+            <span class="error-msg">Selecione o motivo.</span>
+          </div>
+        </div>
+
+        <!-- ───── PASSO 5 ───── -->
+        <div class="quiz-step" data-step="5">
+          <h3 class="step-title">Quase terminado</h3>
+
+          <div class="field" data-field="nome">
+            <label class="field-label" for="nome">Nome completo <span class="req">*</span></label>
+            <input type="text" id="nome" name="nome" placeholder="O seu nome completo" autocomplete="name">
+            <span class="error-msg">Indique o seu nome completo.</span>
+          </div>
+
+          <div class="field" data-field="telemovel">
+            <label class="field-label" for="telemovel">Telemóvel <span class="req">*</span></label>
+            <div class="phone-group">
+              <span class="phone-prefix">+351</span>
+              <input type="tel" id="telemovel" name="telemovel" placeholder="9XX XXX XXX" inputmode="numeric" autocomplete="tel-national">
+            </div>
+            <span class="error-msg">Indique um número de telemóvel português válido (9 dígitos, a começar por 9).</span>
+          </div>
+
+          <div class="field" data-field="email">
+            <label class="field-label" for="email">E-mail <span class="req">*</span></label>
+            <input type="email" id="email" name="email" placeholder="oseu@email.pt" autocomplete="email">
+            <span class="error-msg">Indique um endereço de e-mail válido.</span>
+          </div>
+
+          <p class="privacy-note">Os seus dados são utilizados exclusivamente para a análise da sua simulação e contacto de acompanhamento.</p>
+        </div>
+
+        <!-- ───── NAVEGAÇÃO ───── -->
+        <div class="quiz-nav">
+          <button type="button" class="btn-back hidden" id="btnBack">← Voltar</button>
+          <button type="button" class="btn-next" id="btnNext">Continuar</button>
+        </div>
+
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="f-brand">Pedro Bernades</div>
+  <div>Consultoria Imobiliária · Portugal · © <span id="year"></span></div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ═══════════ CONFIGURAÇÃO ═══════════ */
+  var STORAGE_KEY = 'sim_pedro_bernades';
+  var WEBHOOK_URL = 'WEBHOOK_URL_AQUI';
+  var DOMINIO_FINAL = 'DOMINIO_FINAL_AQUI';
+  var TOTAL_STEPS = 5;
+  var currentStep = 1;
+
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  var form = document.getElementById('quizForm');
+  var btnBack = document.getElementById('btnBack');
+  var btnNext = document.getElementById('btnNext');
+  var stepIndicator = document.getElementById('stepIndicator');
+  var progressFill = document.getElementById('progressFill');
+  var progressPct = document.getElementById('progressPct');
+
+  /* ═══════════ LÓGICA CONDICIONAL — PASSO 2 ═══════════ */
+  function getRadio(name){
+    var el = form.querySelector('input[name="'+name+'"]:checked');
+    return el ? el.value : '';
+  }
+
+  function updateStep2Visibility(){
+    var tv = getRadio('tipo_vender');
+    var hideTipologia = (tv === 'Terreno' || tv === 'Não preciso de vender');
+    var hideRestantes = (tv === 'Não preciso de vender');
+
+    toggleField('fieldTipologiaAtual', !hideTipologia);
+    toggleField('fieldEstadoImovel', !hideRestantes);
+    toggleField('fieldZonaAtual', !hideRestantes);
+  }
+
+  function toggleField(id, show){
+    var f = document.getElementById(id);
+    f.style.display = show ? '' : 'none';
+    if(!show){
+      f.classList.remove('error');
+      f.querySelectorAll('input').forEach(function(i){
+        if(i.type === 'radio'){ i.checked = false; } else { i.value = ''; }
+      });
+    }
+  }
+
+  form.querySelectorAll('input[name="tipo_vender"]').forEach(function(r){
+    r.addEventListener('change', updateStep2Visibility);
+  });
+
+  /* ═══════════ LÓGICA CONDICIONAL — PASSO 3 ═══════════ */
+  function updateStep3Visibility(){
+    var ca = getRadio('credito_ativo');
+    toggleField('fieldCapitalDivida', ca === 'Sim');
+  }
+  form.querySelectorAll('input[name="credito_ativo"]').forEach(function(r){
+    r.addEventListener('change', updateStep3Visibility);
+  });
+
+  /* ═══════════ LIMPEZA DE ERROS AO INTERAGIR ═══════════ */
+  form.addEventListener('input', function(e){
+    var f = e.target.closest('.field');
+    if(f){ f.classList.remove('error'); }
+  });
+  form.addEventListener('change', function(e){
+    var f = e.target.closest('.field');
+    if(f){ f.classList.remove('error'); }
+  });
+
+  /* ═══════════ VALIDAÇÃO ═══════════ */
+  function isVisible(el){
+    return el.style.display !== 'none' && el.offsetParent !== null;
+  }
+
+  function validateEmail(v){
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v.trim());
+  }
+
+  function normalizePhone(v){
+    return v.replace(/[\s\-().]/g,'').replace(/^\+?351/,'');
+  }
+
+  function validatePhone(v){
+    var n = normalizePhone(v);
+    return /^9\d{8}$/.test(n);
+  }
+
+  function validateStep(step){
+    var panel = form.querySelector('.quiz-step[data-step="'+step+'"]');
+    var fields = panel.querySelectorAll('.field');
+    var firstError = null;
+
+    fields.forEach(function(f){
+      if(!isVisible(f)) return;
+      var ok = true;
+      var name = f.getAttribute('data-field');
+
+      var radios = f.querySelectorAll('input[type="radio"]');
+      if(radios.length){
+        ok = !!f.querySelector('input[type="radio"]:checked');
+      } else {
+        var input = f.querySelector('input');
+        var val = input.value.trim();
+        if(!val){ ok = false; }
+        else if(name === 'email'){ ok = validateEmail(val); }
+        else if(name === 'telemovel'){ ok = validatePhone(val); }
+      }
+
+      if(!ok){
+        f.classList.add('error');
+        if(!firstError) firstError = f;
+      } else {
+        f.classList.remove('error');
+      }
+    });
+
+    if(firstError){
+      firstError.scrollIntoView({behavior:'smooth', block:'center'});
+      return false;
+    }
+    return true;
+  }
+
+  /* ═══════════ NAVEGAÇÃO ═══════════ */
+  function renderStep(){
+    form.querySelectorAll('.quiz-step').forEach(function(p){
+      p.classList.toggle('active', parseInt(p.getAttribute('data-step'),10) === currentStep);
+    });
+    stepIndicator.textContent = 'Passo ' + currentStep + ' de ' + TOTAL_STEPS;
+    var pct = Math.round(currentStep / TOTAL_STEPS * 100);
+    progressFill.style.width = pct + '%';
+    progressPct.textContent = pct + '%';
+    btnBack.classList.toggle('hidden', currentStep === 1);
+    btnNext.textContent = (currentStep === TOTAL_STEPS) ? 'Ver Resultado' : 'Continuar';
+    document.getElementById('simulador').scrollIntoView({behavior:'smooth'});
+  }
+
+  btnBack.addEventListener('click', function(){
+    if(currentStep > 1){ currentStep--; renderStep(); }
+  });
+
+  btnNext.addEventListener('click', function(){
+    if(!validateStep(currentStep)) return;
+    if(currentStep < TOTAL_STEPS){
+      currentStep++;
+      renderStep();
+    } else {
+      submitQuiz();
+    }
+  });
+
+  /* ═══════════ RECOLHA DE DADOS ═══════════ */
+  function collectData(){
+    return {
+      tipo_procurado: getRadio('tipo_procurado'),
+      tipologia_procurada: getRadio('tipologia_procurada'),
+      localizacao_pretendida: document.getElementById('loc_pretendida').value.trim(),
+      tipo_vender: getRadio('tipo_vender'),
+      tipologia_atual: getRadio('tipologia_atual'),
+      estado_imovel: getRadio('estado_imovel'),
+      zona_atual: document.getElementById('zona_atual').value.trim(),
+      credito_ativo: getRadio('credito_ativo'),
+      capital_divida: getRadio('capital_divida'),
+      capitais_proprios: getRadio('capitais_proprios'),
+      prazo: getRadio('prazo'),
+      motivo: getRadio('motivo'),
+      nome: document.getElementById('nome').value.trim(),
+      telemovel: '+351' + normalizePhone(document.getElementById('telemovel').value),
+      email: document.getElementById('email').value.trim()
+    };
+  }
+
+  /* ═══════════ LÓGICA DE SCORE ═══════════ */
+  function calculateScore(d){
+    var score = 5;
+
+    // Capitais próprios
+    if(d.capitais_proprios === 'Nenhum') score -= 1;
+    else if(d.capitais_proprios === '20.000€ a 60.000€') score += 1;
+    else if(d.capitais_proprios === 'Mais de 60.000€') score += 2;
+
+    // Sem crédito habitação
+    if(d.credito_ativo === 'Não') score += 1;
+
+    // Prazo
+    if(d.prazo === 'O mais rápido possível') score -= 1;
+    else if(d.prazo === '3 a 6 meses') score += 1;
+    else if(d.prazo === 'Mais de 6 meses') score += 1;
+
+    // Não precisa de vender
+    if(d.tipo_vender === 'Não preciso de vender') score += 1;
+
+    // Mesmo tipo procurado e vendido
+    if(d.tipo_vender && d.tipo_procurado && d.tipo_vender === d.tipo_procurado) score += 0.5;
+
+    // Capital em dívida elevado
+    if(d.capital_divida === 'Mais de 200.000€') score -= 1;
+
+    // Limitar 0–10
+    score = Math.max(0, Math.min(10, score));
+    return Math.round(score * 10) / 10;
+  }
+
+  /* ═══════════ WEBHOOK (GoHighLevel) ═══════════ */
+  function sendToWebhook(data, score){
+    try{
+      if(!WEBHOOK_URL || WEBHOOK_URL === 'WEBHOOK_URL_AQUI'){
+        console.info('[Webhook] URL não configurado — envio ignorado.');
+        return Promise.resolve();
+      }
+      var nameParts = data.nome.split(/\s+/);
+      var payload = {
+        name: data.nome,
+        first_name: nameParts[0] || '',
+        last_name: nameParts.slice(1).join(' ') || '',
+        phone: data.telemovel,
+        email: data.email,
+        score_viabilidade: score,
+        origem: 'Simulador Troca de Casa — Pedro Bernades',
+        timestamp: new Date().toISOString(),
+        raw: data
+      };
+      return fetch(WEBHOOK_URL, {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify(payload)
+      }).catch(function(err){
+        console.warn('[Webhook] Falha no envio:', err);
+      });
+    } catch(e){
+      console.warn('[Webhook] Erro:', e);
+      return Promise.resolve();
+    }
+  }
+
+  /* ═══════════ META PIXEL — LEAD (futura ativação) ═══════════ */
+  function trackLead(score){
+    try{
+      if(typeof fbq === 'function'){
+        // Preparado para ativação futura — descomentar quando o Pixel estiver ativo:
+        // fbq('track', 'Lead', { value: score, currency: 'EUR' });
+      }
+    } catch(e){ /* silencioso */ }
+  }
+
+  /* ═══════════ SUBMISSÃO ═══════════ */
+  function submitQuiz(){
+    var data = collectData();
+    var score = calculateScore(data);
+
+    btnNext.disabled = true;
+    btnNext.textContent = 'A calcular…';
+
+    var result = {
+      data: data,
+      score: score,
+      timestamp: new Date().toISOString()
+    };
+
+    try{
+      sessionStorage.setItem(STORAGE_KEY, JSON.stringify(result));
+    } catch(e){
+      console.warn('Não foi possível guardar a sessão:', e);
+    }
+
+    trackLead(score);
+
+    var done = false;
+    function go(){
+      if(done) return;
+      done = true;
+      window.location.href = 'resultado.html';
+    }
+
+    // Envia para o webhook e redireciona (com timeout de segurança)
+    sendToWebhook(data, score).then(go);
+    setTimeout(go, 2500);
+  }
+
+  renderStep();
+})();
+</script>
+</body>
+</html>
